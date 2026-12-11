@@ -11,9 +11,9 @@ from tqdm import tqdm
 def haeData(url):
     vastaus = requests.get(url, timeout=240, headers={
         "apikey": os.environ.get("APIKEY")
-    }
+        }
     )
-
+    
     return vastaus.json()
 
 
@@ -37,7 +37,6 @@ def converttoSeconds(df):
     df["Behind"] = df["Behind"].apply(lambda x: x if ":" in x else "0:" + x) 
     df["seconds"] = pd.to_timedelta("0:" + df["Behind"]).dt.total_seconds()
     
-    
     df['secondsperkm'] = df['seconds']/df['km']
     
     return df
@@ -46,7 +45,7 @@ def converttoSeconds(df):
 def groupby(df):
     df = df.groupby(['IBUId', 'Name']).agg(
         races = ('secondsperkm', 'count'), secondsperkmmean = ('secondsperkm', 'mean'), secondsperkmmedian = ('secondsperkm', 'median'), 
-        secondsperkmstd = ('secondsperkm', 'std')).reset_index()
+        secondsperkmstd = ('secondsperkm', 'std'), secondsperkmmin = ('secondsperkm', 'min'), secondsperkmmax = ('secondsperkm', 'max')).reset_index()
     
     return df
 
@@ -63,12 +62,12 @@ def main():
     # (races['DisciplineId'] != 'RL')
     
     womenraces = races[(races['DisciplineId'] != 'RL') & 
-        (races['DisciplineId'] != 'SR') & (races['catId'] == 'SM')
+        (races['DisciplineId'] != 'SR') & (races['catId'] == 'SW')
     ]
     
     raceList = []
     
-    for i, rows in tqdm(womenraces.iterrows(), total=len(womenraces)):
+    for i, rows in tqdm(womenraces.iterrows(), total = len(womenraces)):
         data = raceResults(rows['RaceId'])
 
         raceList.extend(data)
@@ -83,7 +82,7 @@ def main():
     
     advancedSkiTime = groupby(finalData)
     
-    saveCSV(advancedSkiTime, "skitimeanalysismen")
+    saveCSV(advancedSkiTime, "skitimeanalysiswomentwo")
 
     
 if __name__ == '__main__':

@@ -29,7 +29,7 @@ def main():
 
     normData = pd.json_normalize(jsonData)
     
-    saveCSV(normData, "kisat2526")
+    #saveCSV(normData, "kisat2526")
 
 if __name__ == '__main__':
     main()
